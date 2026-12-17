@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15111d">
+  <title>暧昧时，对方眼里的你</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+      color: #eee8df;
+      background: #15111d;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px 14px;
+      background:
+        radial-gradient(ellipse at 12% 10%, rgba(112, 67, 145, .3), transparent 38%),
+        radial-gradient(ellipse at 88% 88%, rgba(102, 57, 118, .24), transparent 36%),
+        radial-gradient(ellipse at 52% 48%, rgba(76, 53, 91, .12), transparent 55%),
+        #15111d;
+    }
+
+    .card {
+      width: min(100%, 700px);
+      padding: clamp(23px, 6vw, 48px);
+      border: 1px solid rgba(183, 145, 207, .25);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(39, 31, 45, .98), rgba(24, 21, 31, .99));
+      box-shadow: 0 28px 90px rgba(0, 0, 0, .45), 0 0 70px rgba(119, 72, 143, .12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 27px;
+      color: #c5a5d9;
+      font-size: .73rem;
+      font-weight: 750;
+      letter-spacing: .16em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border: 1px solid rgba(190, 155, 213, .48);
+      border-radius: 50%;
+      color: #d4b8e4;
+      font-size: 1rem;
+    }
+
+    h1 {
+      max-width: 560px;
+      margin: 0;
+      color: #f2ece3;
+      font-size: clamp(1.75rem, 6vw, 2.65rem);
+      letter-spacing: -.055em;
+      line-height: 1.24;
+    }
+
+    h1 span { color: #d2a9eb; }
+    .intro { margin: 14px 0 28px; color: #a49b92; line-height: 1.8; }
+    .meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: #9c938a; font-size: .78rem; }
+    .track { height: 4px; overflow: hidden; border-radius: 5px; background: #3b3443; }
+    .bar { width: 2.86%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8b62b2, #d2a9eb); transition: width .25s ease; }
+    .question { margin: 29px 0 18px; color: #f0e9df; font-size: clamp(1.15rem, 4vw, 1.48rem); line-height: 1.55; letter-spacing: -.025em; }
+    .options { display: grid; gap: 10px; }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+      min-height: 59px;
+      padding: 12px 14px;
+      border: 1px solid #403747;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .018);
+      color: #d7d0c8;
+      text-align: left;
+      font: inherit;
+      font-size: .94rem;
+      line-height: 1.6;
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+
+    .option:hover { border-color: #a77bc4; background: rgba(160, 112, 188, .06); transform: translateY(-1px); }
+    .option:focus-visible, .action:focus-visible { outline: 3px solid #c89ce2; outline-offset: 3px; }
+    .option[aria-pressed="true"] { border-color: #b98bd5; background: rgba(160, 112, 188, .15); }
+    .letter {
+      display: grid;
+      flex: 0 0 29px;
+      width: 29px;
+      height: 29px;
+      place-items: center;
+      border: 1px solid #594766;
+      border-radius: 9px;
+      color: #d0a9e7;
+      font-size: .75rem;
+      font-weight: 800;
+    }
+
+    .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
+    .action {
+      min-height: 43px;
+      padding: 0 18px;
+      border: 1px solid #574b5d;
+      border-radius: 10px;
+      background: transparent;
+      color: #d8cfc4;
+      font: inherit;
+      font-size: .87rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action.primary { border-color: #b48acb; background: linear-gradient(135deg, #c39bda, #a879c4); color: #1b1420; }
+    .action:disabled { opacity: .4; cursor: not-allowed; }
+    .result { text-align: center; }
+    .result-icon { display: grid; width: 72px; height: 72px; place-items: center; margin: 2px auto 17px; border: 1px solid rgba(190, 155, 213, .48); border-radius: 50%; background: rgba(154, 104, 183, .13); box-shadow: 0 0 30px rgba(154, 104, 183, .12); font-size: 1.8rem; }
+    .result-label { margin: 0 0 10px; color: #cba7df; font-size: .72rem; font-weight: 800; letter-spacing: .19em; }
+    .result h2 { margin: 0; color: #f1e8dc; font-size: clamp(1.65rem, 6vw, 2.3rem); letter-spacing: -.04em; }
+    .drink { margin: 9px 0 0; color: #d7b6e8; font-size: .98rem; letter-spacing: .04em; }
+    .flavor { margin: 14px 0 20px; color: #a79d92; font-size: .86rem; line-height: 1.75; }
+    .reading { padding: 17px 18px; border: 1px solid #44394b; border-radius: 13px; background: linear-gradient(140deg, rgba(121, 82, 143, .11), rgba(255, 255, 255, .02)); color: #d5ccc1; text-align: left; line-height: 1.85; }
+    .reading strong { display: block; margin-bottom: 5px; color: #cba7df; font-size: .78rem; letter-spacing: .08em; }
+    .tie-note { margin: 14px 0 0; color: #b9a991; font-size: .83rem; line-height: 1.7; }
+    .again { margin-top: 23px; }
+    .disclaimer { margin: 18px 0 0; color: #766e68; font-size: .72rem; line-height: 1.7; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 450px) {
+      body { padding: 16px 10px; }
+      .card { border-radius: 17px; }
+      .meta { font-size: .71rem; }
+      .option { min-height: 55px; padding: 10px 11px; font-size: .9rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span>夜色微醺 · 关系侧写</div>
+    <section id="quiz" aria-live="polite">
+      <h1>暧昧时，<span>对方眼里的你</span></h1>
+      <p class="intro">35 个瞬间，读一读你在若即若离时留下的气息。别选“应该怎样”，选你最真实的反应。<br>不必喝酒，也不必把心事说出口。</p>
+      <div class="meta"><span id="step-label">问题 1 / 35</span><span>凭第一感觉作答</span></div>
+      <div class="track" role="progressbar" aria-label="答题进度" aria-valuemin="1" aria-valuemax="35" aria-valuenow="1"><div class="bar" id="progress-bar"></div></div>
+      <h2 class="question" id="question"></h2>
+      <div class="options" id="options"></div>
+      <div class="nav">
+        <button class="action" id="back-button" type="button">上一步</button>
+        <button class="action primary" id="next-button" type="button" disabled>下一题</button>
+      </div>
+    </section>
+
+    <section class="result" id="result" aria-live="polite" hidden>
+      <div class="result-icon" id="result-icon" aria-hidden="true"></div>
+      <p class="result-label">暧昧中的你 · 对方眼里的气息</p>
+      <h2 id="result-title"></h2>
+      <p class="drink" id="result-drink"></p>
+      <p class="flavor" id="result-flavor"></p>
+      <div class="reading"><strong>他眼里的你</strong><span id="result-reading"></span></div>
+      <p class="tie-note" id="tie-note" hidden></p>
+      <button class="action primary again" id="again-button" type="button">重新测一次</button>
+      <p class="disclaimer">本测试是为娱乐与自我探索创作的关系氛围画像，不是心理诊断，也不代表对方真实想法。酒只是风味意象，请理性饮酒；未成年人请勿饮酒。</p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const profiles = {
+        "沉烬": { drink: "苏格兰单一麦芽威士忌 · 烈酒", icon: "🥃", flavor: "烟熏、泥煤与海水咸意，厚重内敛，入口灼热，余味绵长。", reading: `和你暧昧的体感，像深夜里陪他坐在海边礁石。你很少主动发起话题，回复总是简短收敛，不会把心意宣之于口，可你悄悄记下他随口提起的细碎小事。目光落在他身上的时候沉得浸过烟气，心底那簇不肯轻易点燃的火，只容许他远远窥见一点轮廓。他靠近你，不会得到轻飘飘的甜，只会慢慢被沉静的氛围感裹住，像烟一点点漫上来。他忍不住想要拨开你冷淡的外壳，又怕惊扰你独自封存的心事。这份心动安静厚重，带着孤绝的吸引力，最勾人的是那份隐秘的荣幸 —— 好像只有他，被允许再靠近你一点点。`, short: "冷静外表下藏着滚烫心事，沉默有故事感。" },
+        "玄醴": { drink: "酱香白酒 · 烈酒", icon: "🍶", flavor: "焦香、豆香、坚果与窖藏层次交叠，初尝霸道，后段温润回甘。", reading: `他靠近你的感觉，像温水缓缓煨开厚重的香气。你不玩速成的暧昧套路，轻浮的甜话一句也不会说，分寸稳稳握在自己手里。你的好感藏得极深，初时他只感受到你的自持与距离，慢慢相处，才一层一层品出底下藏着的回甘。你愿意认真接住他混乱、阴暗、不体面的想法，不去评判，耐心读懂他。这份暧昧不刺激，却郑重绵长。他会觉得自己被认真对待，不是一场短暂消遣。他总反复分辨，你这份温和，究竟是待人一贯的修养，还是唯独对他特殊，这份猜不透，就是拉扯里最挠人的地方。`, short: "底色沉稳、自持有度，熟悉之后才显出丰厚层次。" },
+        "青芜": { drink: "干金酒 · 烈酒", icon: "🌿", flavor: "杜松子、百花草本、松针与柑橘交织，清冽通透，带着野草般的凉意。", reading: `你带给她的暧昧，是松针混着柑橘擦过皮肤的凉意。你的边界感清晰分明，不愿意让关系黏糊失控。和他闲谈的时候思路灵动锋利，会和他辩论，分享那些冷门古怪的想法。你愿意同他独处闲谈，却拒绝捆绑式的亲密。你们的亲近松弛自由，可以深夜畅谈隐秘观点，却不会索要报备、捆绑彼此的情绪。他被这份清醒独立深深吸引，心里又悬着一点不安：你随时都可以从容抽身，你的靠近是 “我选择和你待在一起”，而非 “我离不开你”。你像一阵好闻的野风，抓不住，可他总想跟着你往前走。`, short: "清醒敏锐、珍视自由，亲近时仍保留自己的边界。" },
+        "焰刺": { drink: "龙舌兰 Blanco · 烈酒", icon: "🌵", flavor: "龙舌兰植物的鲜辣，混着青草与热带香气，明亮直接，冲击感十足。", reading: `他感受你的暧昧，是猝不及防滚烫又尖锐的一击。你的喜好几乎藏不住，心动时眼神亮得惊人，会主动靠近，直白抛出邀约，坦荡地流露兴趣，一点都不扭捏。情绪起伏明明白白，热烈的时候鲜活耀眼，敏感受挫时又会骤然冷下来，竖起尖刺。和你相处如同赤脚踩在晒得发烫的石板上，刺激、上瘾，偶尔又会被划伤。没有迂回委婉，所有拉扯都摊开在明处。他被你蓬勃滚烫的生命力裹挟，心跳跟着你的节奏忽快忽慢；贪恋你毫无伪装的热忱，又时时小心，怕一句失言，就撞上你骤然绷紧的锋芒。`, short: "热烈坦率、爱憎分明，宁愿真实也不愿迂回。" },
+        "霜汐": { drink: "清酒 · 低度发酵酒", icon: "🌙", flavor: "纯净米香里有淡淡蜜瓜与梨香，柔和微甜，像水一样安静。", reading: `在暧昧里，你给到他的感受，像浸在凉软泉水里的温柔。你不会制造强烈的冲击，语调轻缓，感知力敏锐，总能接住他的疲惫。不必他勉强找话题，沉默相伴的时候也自在安稳。你悄悄记下他的偏好，把照顾藏在细碎微小的地方。这份暧昧柔和得近乎没有棱角，一层薄雾轻轻裹住他。他很容易贪恋这份被包容、被安放的松弛与安心，可也常常怅然：他很难抓到确凿滚烫的证据，分不清这份温柔，是你与生俱来的共情善意，还是只属于他的心动。`, short: "细腻温柔、共情力强，安静却有自己的节奏。" },
+        "星泡": { drink: "香槟 · 中低度起泡酒", icon: "🥂", flavor: "细密气泡托起青苹果、白桃与烤面包香，明亮鲜活，酸度轻盈。", reading: `他和你暧昧，如同被细碎闪烁的气泡包裹。你擅长捕捉转瞬即逝的浪漫，一句俏皮的话、一场落日、一首歌、临时起意的散步，总能轻易点亮当下。和你在一起很难沉闷，气氛永远轻快明亮。但这份闪光是轻盈的，你享受暧昧发光的瞬间，不急着把关系落地。他不断被你带来的惊喜打动，情绪持续上扬，心里却清楚这份绚烂未必长久。沉溺在此刻闪闪发光的氛围里，同时悬着一丝不确定：这一场热闹的心动，会不会在下一刻就消散。`, short: "明亮灵动，擅长制造心动，也懂得保留独处。" },
+        "赤檀": { drink: "干邑白兰地 · 烈酒", icon: "🥃", flavor: "葡萄干、蜜饯、橡木与香料交融，暖甜醇厚，像陈年的时光。", reading: `你给到他的暧昧体感，是壁炉边缓缓漫开的暖香。你带着老派克制的浪漫，不屑快餐式的拉扯。表达好感总是审慎：一段反复斟酌的文字、一份刚好契合他心意的小物件、安静专注望向他的眼神。你见过起伏，情绪稳定，极少失控。靠近你的时候，他会觉得自己被稳妥温柔地托住。你愿意顺着他的节奏，慢慢搭建独属于你们的默契。这份心动醇厚温暖，带着时光沉淀下来的优雅。他会向往长久停靠在这份安稳之中，却也明白你的心意贵重谨慎，要足够的信任，你才愿意再往前踏出一步。`, short: "成熟从容、温和有分寸，浪漫但不急于索取。" },
+        "幽梅": { drink: "梅子酒 · 低度配制酒", icon: "🍑", flavor: "酸意裹着蜜甜，梅香清透，柔和含蓄，余韵绵长。", reading: `他感受你的暧昧，是酸裹着蜜、甜底埋着一缕散不开的涩。你敏感怀旧，很容易被细碎的共情戳中，愿意把压在心底、很少对外人说起的心事摊开一点点给他看，带着一点易碎的柔软。你的亲近含蓄委婉，不主动索取什么，只是默默惦记他。和你拉扯的时候，甜里总是掺着怅然。他心疼你藏起来的酸涩，贪恋你独一份的柔软，却又一直悬着心：你太害怕受伤，说不定在距离快要足够近的时候，悄悄往后退开。这份心动带着淡淡的哀愁，梅香好闻，却永远不会是圆满无缺的甜。`, short: "温柔怀旧、情感细腻，愿意共情但不轻易交心。" },
+        "墨渊": { drink: "世涛黑啤 · 低度发酵酒", icon: "☕", flavor: "巧克力、咖啡与烤麦芽的苦香扎实，顺滑而厚重。", reading: `他在暧昧里感知到的你，是深夜台灯下沉静厚重的暖意。你不爱花哨情话和刻意制造的浪漫，很少说漂亮的场面话，所有心意落在踏实的行动上。你愿意承接他沉重、阴暗、旁人不愿倾听的情绪，接纳他并不光鲜的那一面。和你待在一起，他不用强行维持开心，沉默也不会尴尬。这份暧昧没有轰轰烈烈的心跳，而是安稳的归属感。他可以卸下所有伪装，不必时刻光鲜。只是你的情绪向来内敛，好感沉得很深，他时常疑惑：你只是把他当成很重要的知己，还是已经动心。心动藏在底下，要慢慢品，才能尝到那一丝淡甜。`, short: "沉静踏实、内心丰盛，可靠而有自己的审美。" },
+        "野赭": { drink: "自然红葡萄酒 · 中低度", icon: "🍷", flavor: "原生果香、泥土与红浆果交织，微酸鲜活，带一点野性。", reading: `和你暧昧，于他而言是旷野里不受规训的鲜活。你不照着公认的暧昧剧本行事，亲近全凭本能，毫无定式。有时候毫无顾忌地贴得很近，下一刻又突然想要独处，主动拉开距离。他永远猜不到下一次见面相处会是什么模样，这份未知感极具张力，自由、鲜活，带着野生的吸引力。他被你不受束缚的样子深深吸引，同时心里没有稳固的安全感：你不会为了迎合他，变成他期待的样子。他只能跟上你的节奏，学着接纳这份不稳定。`, short: "随性真实、拒绝模板，拥抱不完美与自由。" },
+        "冷棱": { drink: "伏特加 · 烈酒", icon: "❄️", flavor: "纯净凛冽，几乎没有杂香，像一块边缘清晰的冰。", reading: `他靠近你的暧昧，像踩在一片干净凛冽的冰面上。你习惯剥离泛滥的情绪，很少流露柔软。愿意向他靠近，大多是欣赏他的想法、逻辑，认可他这个人本身。你表达好感的方式克制又直白：认真回应他的疑问，坦诚平等地和他交流，愿意耗费精力帮他理清一团乱麻。撒娇、示弱、泛滥的柔情几乎不会出现在你身上。和你对话通透对等，他会着迷于你的冷静理智，着迷于你难得向他敞开的那一小块空间。可他很难触碰到你的情绪内核，反复试探，分不清这是欣赏，还是动心。隔着一层透明的冰，看得见轮廓，摸不到温度。`, short: "理性克制、边界清晰，善于抽离并保有选择。" },
+        "苦舟": { drink: "苦艾酒 · 烈酒", icon: "🌌", flavor: "艾草与茴香带来强烈草本苦韵，迷离、诡谲，辨识度鲜明。", reading: `他和你陷入暧昧，是一场迷离、思辨、缠绕着幽暗美感的拉扯。你敏感深邃，偏爱隐喻、残缺、复杂混沌的一切。你会同他聊梦境、悖论、人性阴影，分享那些旁人觉得晦涩怪异的审美。你愿意靠近他，根源是他能读懂你那片破碎混沌的精神世界。这份暧昧并不甜美，底色是清苦、迷离的。和你交谈时，他会和你一同坠入幻境，精神高度共振。可这份连接从一开始就带着危险：你的情绪边界朦胧，思绪游走在清醒与恍惚之间。他被这份独一无二的灵魂契合牢牢俘获，心里清楚，你很难给他通俗安稳的亲密。你们同乘一叶苦舟，一起望向那片瑰丽又幽暗的远方。`, short: "敏感深思、清醒梦幻，能与复杂和矛盾共处。" }
+      };
+
+      const questions = [
+        { text: "深夜收到一句“还没睡？”，你最像会怎么回？", choices: [
+          ["星泡", "“刚好在听歌。你呢？”顺手把话题接成一场夜聊。"], ["冷棱", "看完再回，先确认自己现在想不想开启对话。"], ["幽梅", "“还没。”心里记下这个时间，也想他为什么找你。"], ["焰刺", "“想我了？”喜欢就把暧昧挑明一点。"]
+        ]},
+        { text: "对方说话时一直看着你，你会？", choices: [
+          ["沉烬", "不躲也不解释，让那几秒安静地停在那里。"], ["霜汐", "轻轻笑一下，确认对方自在，再自然地接话。"], ["青芜", "看回去一瞬，像在判断这目光有没有越界。"], ["赤檀", "从容地回望，等对方先把想说的话说出来。"]
+        ]},
+        { text: "你们的聊天突然断了两天，你更可能？", choices: [
+          ["墨渊", "照常过日子，不为一段沉默制造戏剧。"], ["焰刺", "想聊就主动发消息，不玩谁先低头。"], ["冷棱", "把沉默当作信息，观察之后的行动。"], ["幽梅", "想起聊过的小事，但不会立刻追问原因。"]
+        ]},
+        { text: "暧昧对象约你临时见面，你会怎么安排？", choices: [
+          ["野赭", "看当下心情，想去就出门，不想去就改天。"], ["赤檀", "先确认时间和地点，留出舒服、不赶的余地。"], ["星泡", "欣然赴约，顺便想一个能让夜晚更有趣的去处。"], ["玄醴", "不为了临时邀约打乱自己的安排，合适再见。"]
+        ]},
+        { text: "一次约会结束，对方问“今天开心吗？”，你会？", choices: [
+          ["霜汐", "说出让自己开心的具体小瞬间，也问问对方。"], ["沉烬", "点头说开心，真正的感受不急着讲完。"], ["焰刺", "“开心，下次还想见你。”直接表达期待。"], ["冷棱", "认真回答，再看看彼此对这次见面的理解是否一致。"]
+        ]},
+        { text: "你发现对方记得你随口提过的一件小事，心里？", choices: [
+          ["幽梅", "会悄悄记很久，觉得这份细心很珍贵。"], ["星泡", "眼睛一亮，把这个瞬间当成今晚的小惊喜。"], ["玄醴", "觉得对方观察入微，但还要看长期是否言行一致。"], ["青芜", "欣赏他的记性，也不因此默认关系已经更进一步。"]
+        ]},
+        { text: "朋友问你们到底是什么关系，你最可能？", choices: [
+          ["赤檀", "笑着说还在了解，不急着替关系命名。"], ["墨渊", "不太想公开讨论，等彼此都愿意再说。"], ["焰刺", "如果我在意，就会找对方把话说清楚。"], ["野赭", "觉得标签不是重点，实际相处更说明问题。"]
+        ]},
+        { text: "对方夸你“有点难猜”，你会？", choices: [
+          ["青芜", "“那就别急着猜。”保留一点自己的空间。"], ["星泡", "笑着追问：“你猜到哪一步了？”"], ["沉烬", "不急着反驳，神秘感有时比解释更诚实。"], ["霜汐", "告诉他自己只是慢热，希望他别误会成冷淡。"]
+        ]},
+        { text: "约会时出现一段舒服的沉默，你会怎么想？", choices: [
+          ["墨渊", "不用每秒都填满，安静本身也是相处。"], ["星泡", "观察窗外和对方的神情，等一个有趣的话题。"], ["冷棱", "沉默不代表什么，先看自己是否自在。"], ["幽梅", "留意那份安静有没有温柔，也记住当时的氛围。"]
+        ]},
+        { text: "对方忽冷忽热，你最可能怎么应对？", choices: [
+          ["玄醴", "先稳住自己的节奏，再看他的行为是否可靠。"], ["焰刺", "直接问清楚，不愿长期靠猜测维持关系。"], ["冷棱", "减少投入，等信息明确后再决定要不要继续。"], ["幽梅", "理解每个人都有起伏，但不会立刻交出全部信任。"]
+        ]},
+        { text: "你最容易被哪种暧昧细节打动？", choices: [
+          ["赤檀", "恰到好处的体贴，不越界也不敷衍。"], ["霜汐", "对方认真听你说话，并记住你的感受。"], ["沉烬", "一个克制却很真切的眼神，胜过许多漂亮话。"], ["星泡", "突然出现的小惊喜，让普通晚上闪了一下。"]
+        ]},
+        { text: "对方试探着问“你会想我吗？”，你会？", choices: [
+          ["焰刺", "“会啊。”喜欢就不把答案藏起来。"], ["青芜", "“看你表现。”玩笑里也保留主动权。"], ["幽梅", "笑着反问，心里却认真想了想答案。"], ["赤檀", "温柔地说，想念不一定要用一句话证明。"]
+        ]},
+        { text: "你心动时，最明显的变化是什么？", choices: [
+          ["野赭", "更愿意即兴赴约，连小小的冲动都变得可爱。"], ["沉烬", "话反而少了，注意力却总落在那个人身上。"], ["星泡", "分享欲变强，想把生活里有趣的事讲给他听。"], ["霜汐", "会更细心地照顾对方，也更容易察觉他的情绪。"]
+        ]},
+        { text: "对方讲起一段不太愉快的往事，你会？", choices: [
+          ["霜汐", "安静听完，不急着评判或替他解决。"], ["墨渊", "认真听细节，让他知道不必把故事讲得好看。"], ["玄醴", "理解之后仍尊重他的节奏，不追问不愿说的部分。"], ["苦舟", "会思考那段经历如何改变了他，但不把他简化成伤口。"]
+        ]},
+        { text: "你更喜欢怎样的暧昧节奏？", choices: [
+          ["冷棱", "慢一点，把各自的边界和意图看清楚。"], ["焰刺", "有感觉就推进，不想让试探拖成消耗。"], ["赤檀", "自然沉淀，重要的事不必抢在一晚完成。"], ["星泡", "轻盈有来有往，时不时有一点惊喜。"]
+        ]},
+        { text: "发现对方和别人也很亲近，你更可能？", choices: [
+          ["青芜", "提醒自己关系尚未确认，不替对方设规则。"], ["幽梅", "会有一点酸，但先弄清事实再照顾自己的心情。"], ["焰刺", "若这让我不舒服，就坦白说出来。"], ["野赭", "不急着比较谁更特别，先过好自己的生活。"]
+        ]},
+        { text: "你们意见不同，对方有点不高兴，你会？", choices: [
+          ["霜汐", "先听懂他为什么介意，再表达自己的立场。"], ["冷棱", "把观点和情绪分开，讨论具体分歧。"], ["沉烬", "不急着争输赢，等彼此冷静后再说。"], ["焰刺", "当下讲清楚，不用冷战代替沟通。"]
+        ]},
+        { text: "你想结束一场约会时，最自然的做法是？", choices: [
+          ["赤檀", "体面道别，也真诚说出今天相处的感受。"], ["墨渊", "不刻意拖延，确认彼此都安全到家。"], ["星泡", "约好下次的小期待，让今晚停在漂亮的地方。"], ["青芜", "按照自己的状态离开，不为了显得热情而勉强。"]
+        ]},
+        { text: "对方给你发了一首歌，却没解释原因，你会？", choices: [
+          ["苦舟", "反复听歌词和旋律，猜他没说出口的部分。"], ["星泡", "马上分享听后感，让它变成你们的小暗号。"], ["沉烬", "收下这份暗示，不急着逼问它的含义。"], ["冷棱", "直接问他为什么发，省得把猜测当事实。"]
+        ]},
+        { text: "在喜欢的人面前，你最不愿意失去什么？", choices: [
+          ["青芜", "自由和独立判断，不把自己活成对方的附属。"], ["玄醴", "自尊与原则，喜欢不等于放弃自己的秩序。"], ["霜汐", "温柔表达真实感受的能力。"], ["野赭", "不完美但真实的自己，不为了讨好扮成模板。"]
+        ]},
+        { text: "如果对方突然认真问“你期待我们变成什么？”，你会？", choices: [
+          ["赤檀", "说出愿望，也给彼此时间兑现它。"], ["冷棱", "先确认对方问的是感受、承诺还是现实安排。"], ["焰刺", "讲清楚自己的期待，不怕答案不同。"], ["苦舟", "想一想自己真正渴望的亲密，再认真回答。"]
+        ]},
+        { text: "你更容易在哪种夜晚想起某个人？", choices: [
+          ["幽梅", "路过熟悉的店，闻到曾经一起闻过的气味。"], ["沉烬", "一个人走在风里，某句话忽然回来。"], ["墨渊", "深夜听到一首旧歌，安静得刚刚好。"], ["星泡", "刚经历一件开心事，想第一个分享给他。"]
+        ]},
+        { text: "对方夸你漂亮或迷人，你会怎么接？", choices: [
+          ["星泡", "笑着收下，再把夸奖变成轻松的调情。"], ["冷棱", "说声谢谢，不让一句夸奖决定自己的价值。"], ["焰刺", "回一句“那你要不要多看一会儿？”"], ["霜汐", "有点不好意思，但会真诚地回应他的好意。"]
+        ]},
+        { text: "暧昧迟迟没有进展，你会？", choices: [
+          ["青芜", "不把生活暂停，关系要在自由里继续才有意思。"], ["赤檀", "判断双方是否都在投入，再决定是否耐心等待。"], ["焰刺", "找机会问清楚，拒绝无止境的猜谜。"], ["野赭", "接受它可能只是当下的一段相遇，不强行定义。"]
+        ]},
+        { text: "你想给对方留下什么样的印象？", choices: [
+          ["玄醴", "有分量、靠得住，不轻易许诺但说到做到。"], ["星泡", "让人觉得和我在一起，日子会多一点光。"], ["苦舟", "有些难以言说的深度，值得慢慢探索。"], ["青芜", "独立、有趣，不会为了被喜欢而失去锋芒。"]
+        ]},
+        { text: "对方在你面前显得紧张，你会？", choices: [
+          ["霜汐", "放慢节奏，让他知道不用表现得完美。"], ["焰刺", "轻松点破，笑着问他是不是有点紧张。"], ["赤檀", "保持从容，给对方足够的时间适应。"], ["星泡", "抛个轻松话题，把气氛重新点亮。"]
+        ]},
+        { text: "你发出一条消息后，对方很久没回复，你会？", choices: [
+          ["冷棱", "不连发追问，继续做自己的事。"], ["幽梅", "会注意到等待的心情，但不让它替我做判断。"], ["沉烬", "把手机放下，情绪自己慢慢消化。"], ["野赭", "想到就去做别的，不让一个未读打断整晚。"]
+        ]},
+        { text: "如果对方想更快地确定关系，你会？", choices: [
+          ["玄醴", "先看彼此是否有一致的价值观和行动。"], ["焰刺", "我也想要就答应，不想要就坦白说。"], ["霜汐", "说出自己的节奏，也认真听他的期待。"], ["青芜", "不接受被催促，亲密应该是自愿选择。"]
+        ]},
+        { text: "你心里有一点嫉妒时，通常怎么处理？", choices: [
+          ["苦舟", "先看见嫉妒背后的不安，不急着把它变成指责。"], ["冷棱", "分清事实与想象，再决定是否需要沟通。"], ["幽梅", "承认自己在意，但不会用试探惩罚对方。"], ["焰刺", "直接说出感受，至少不假装毫不在意。"]
+        ]},
+        { text: "最让你觉得两个人真正靠近的时刻是？", choices: [
+          ["墨渊", "不说话也不尴尬，各自真实地待在一起。"], ["霜汐", "脆弱被好好接住，没有被拿来取笑。"], ["赤檀", "在日常里互相守信，而不是只会说动听的话。"], ["星泡", "一起笑到忘了时间，分享轻盈的快乐。"]
+        ]},
+        { text: "对方记错了你说过的一件重要小事，你会？", choices: [
+          ["幽梅", "有些失落，但先看看他是否愿意认真补上。"], ["冷棱", "提醒一次，不把一次疏忽直接判成不在乎。"], ["沉烬", "不一定当场指出，心里会留意这份落差。"], ["青芜", "不要求别人读心，重要的事我会再说清楚。"]
+        ]},
+        { text: "你们之间有化学反应，但生活节奏很不一样，你会？", choices: [
+          ["野赭", "看看能不能创造新的相处方式，不照搬别人的标准。"], ["赤檀", "讨论现实安排，确认两个人都愿意腾出时间。"], ["青芜", "不为了适配对方放弃自己的生活半径。"], ["玄醴", "慢慢衡量长期是否合拍，不只看一时心动。"]
+        ]},
+        { text: "如果你可以给暧昧中的自己留一句提醒，会是？", choices: [
+          ["苦舟", "允许心动里有矛盾，不必急着把自己解释清楚。"], ["霜汐", "温柔地对待别人，也别忘了温柔地对待自己。"], ["焰刺", "喜欢就勇敢表达，结果也坦然承担。"], ["墨渊", "看行动和时间，别只被漂亮话带着走。"]
+        ]},
+        { text: "你更愿意把哪种心意留给对方？", choices: [
+          ["沉烬", "不轻易说出口，却会长久记得的认真。"], ["星泡", "把平常日子点亮的分享与惊喜。"], ["幽梅", "藏在小细节里的惦念和温柔。"], ["冷棱", "清楚、坦诚，不制造不必要的期待。"]
+        ]},
+        { text: "假如这个故事暂时没有答案，你会怎么做？", choices: [
+          ["玄醴", "守住自己的节奏，让时间验证彼此的诚意。"], ["野赭", "不强求结局，先把这段经历活得真实。"], ["苦舟", "接纳未完成感，也从中看清自己的渴望。"], ["墨渊", "回到自己的生活，等待值得的关系自然发生。"]
+        ]}
+      ];
+
+      const quiz = document.querySelector("#quiz");
+      const result = document.querySelector("#result");
+      const questionNode = document.querySelector("#question");
+      const optionsNode = document.querySelector("#options");
+      const stepLabel = document.querySelector("#step-label");
+      const progress = document.querySelector(".track");
+      const progressBar = document.querySelector("#progress-bar");
+      const backButton = document.querySelector("#back-button");
+      const nextButton = document.querySelector("#next-button");
+      const answers = Array(questions.length).fill(null);
+      let current = 0;
+
+      function renderQuestion() {
+        const question = questions[current];
+        stepLabel.textContent = `问题 ${current + 1} / ${questions.length}`;
+        progress.setAttribute("aria-valuenow", String(current + 1));
+        progressBar.style.width = `${((current + 1) / questions.length) * 100}%`;
+        questionNode.textContent = question.text;
+        backButton.disabled = current === 0;
+        nextButton.disabled = !answers[current];
+        nextButton.textContent = current === questions.length - 1 ? "查看结果" : "下一题";
+        optionsNode.replaceChildren();
+
+        question.choices.forEach(([type, text], index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "option";
+          button.setAttribute("aria-pressed", String(answers[current] === type));
+          const letter = document.createElement("span");
+          letter.className = "letter";
+          letter.textContent = String.fromCharCode(65 + index);
+          const label = document.createElement("span");
+          label.textContent = text;
+          button.append(letter, label);
+          button.addEventListener("click", () => {
+            answers[current] = type;
+            renderQuestion();
+            nextButton.focus();
+          });
+          optionsNode.append(button);
+        });
+      }
+
+      function showResult() {
+        const totals = Object.fromEntries(Object.keys(profiles).map((type) => [type, 0]));
+        answers.forEach((type) => { totals[type]++; });
+        const max = Math.max(...Object.values(totals));
+        const winners = Object.keys(totals).filter((type) => totals[type] === max);
+        const profile = profiles[winners[0]];
+
+        document.querySelector("#result-icon").textContent = profile.icon;
+        document.querySelector("#result-title").textContent = winners.length > 1
+          ? `${winners[0]} · 主调`
+          : winners[0];
+        document.querySelector("#result-drink").textContent = profile.drink;
+        document.querySelector("#result-flavor").textContent = profile.flavor;
+        document.querySelector("#result-reading").textContent = profile.reading;
+        const tieNote = document.querySelector("#tie-note");
+        tieNote.hidden = winners.length < 2;
+        tieNote.textContent = winners.length > 1
+          ? `你的选择里有几种气息并列：${winners.join("、")}。以上呈现的是主调之一，其他气息也可能同时存在。`
+          : "";
+        quiz.hidden = true;
+        result.hidden = false;
+        document.querySelector("#again-button").focus();
+      }
+
+      backButton.addEventListener("click", () => {
+        if (current > 0) {
+          current--;
+          renderQuestion();
+        }
+      });
+
+      nextButton.addEventListener("click", () => {
+        if (!answers[current]) return;
+        if (current === questions.length - 1) showResult();
+        else {
+          current++;
+          renderQuestion();
+          questionNode.focus?.();
+        }
+      });
+
+      document.querySelector("#again-button").addEventListener("click", () => {
+        answers.fill(null);
+        current = 0;
+        result.hidden = true;
+        quiz.hidden = false;
+        renderQuestion();
+      });
+
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>
